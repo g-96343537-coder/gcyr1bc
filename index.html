@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>一年级语文趣味练习 · 梦幻柔彩背景版</title>
+<style>
+  :root{
+    --card-bg: rgba(255,255,255,0.95);
+    --text:#4a2c2a;
+    --blue:#64b5f6;
+    --green:#81c784;
+    --red:#e57373;
+  }
+  body{
+    margin:0;padding:0;
+    font-family:'Ma Shan Zheng','Comic Neue','Microsoft YaHei',sans-serif;
+    background-size:cover;background-position:center;
+    background-image:url('https://wallpapercave.com/wp/wp6938327.jpg');
+    color:var(--text);
+    min-height:100vh;
+  }
+  h1{text-align:center;color:#ff7043;text-shadow:2px 2px 0 #ffe0b2;margin:16px 0 6px;font-size:2rem}
+  .wrap{max-width:820px;margin:auto;padding:12px}
+  .card{
+    background:var(--card-bg);
+    border-radius:20px;
+    padding:18px;
+    margin:16px auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    transition:transform 260ms ease;
+  }
+  .card:hover{transform:translateY(-6px)}
+  .q{font-size:1.3rem;margin-bottom:12px}
+  .choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .choice{
+    min-width:120px;
+    padding:10px 16px;
+    border:none;border-radius:16px;
+    font-size:1rem;
+    cursor:pointer;
+    color:#3e2723;
+    background:linear-gradient(to bottom,#fff3e0,#ffe0b2);
+    box-shadow:0 6px 0 rgba(0,0,0,0.12);
+    transition:transform .2s, background .2s;
+  }
+  .choice:hover{transform:translateY(-3px)}
+  .choice.correct{background:linear-gradient(to bottom,#a5d6a7,#66bb6a);color:#1b5e20}
+  .choice.wrong{background:linear-gradient(to bottom,#ef9a9a,#e57373);color:#b71c1c}
+  .result{margin-top:20px;font-weight:bold;font-size:1.2rem;text-align:center}
+  @keyframes flashGreen{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .correct-flash{animation:flashGreen 700ms ease;}
+</style>
+</head>
+<body>
+  <h1>🌈 梦幻柔彩 · 一年级语文趣味练习（共 20 题）</h1>
+  <div class="wrap">
+    <div id="pageArea"></div>
+    <div class="result" id="score">🌟 正确：0 / 已答：0</div>
+  </div>
+
+<script>
+const questions = [
+  {q:'那个关于友谊的故事蕴含着深刻的______。',o:['刚巧','道理','宝贝'],a:1},
+  {q:'太阳从东方慢慢地______来了。',o:['踢球','抱着','升起'],a:2},
+  {q:'妈妈紧紧地______着怀里的孩子。',o:['奶奶','抱着','休息'],a:1},
+  {q:'弟弟在公园里高兴地______。',o:['踢球','茶杯','升起'],a:0},
+  {q:'老师给我们讲了许多做人的______。',o:['因为','道理','宝贝'],a:1},
+  {q:'他今天______路过我的家，所以我们一起吃了饭。',o:['刚巧','升起','休息'],a:0},
+  {q:'这个小狗是我最心爱的______。',o:['茶杯','宝贝','踢球'],a:1},
+  {q:'______下雨了，所以我们取消了野餐计划。',o:['刚巧','因为','奶奶'],a:1},
+  {q:'跑了这么久，我们应该停下来______一下了。',o:['休息','道理','抱着'],a:0},
+  {q:'请你帮我把桌上的______递给我。',o:['宝贝','升起','茶杯'],a:2},
+
+  /* 以下为新增题目 */
+  {q:'小明看到天空出现了一道美丽的______。',o:['彩虹','茶杯','休息'],a:0},
+  {q:'小红把找到的小猫当作自己的______一样照顾。',o:['刚巧','宝贝','道理'],a:1},
+  {q:'早上，公鸡一叫，爸爸就从床上______来了。',o:['奶奶','升起','坐起'],a:2},
+  {q:'妹妹在院子里开心地______着泡泡。',o:['休息','追','抱着'],a:1},
+  {q:'因为天气很好，我们决定去公园里______。',o:['玩耍','宝贝','茶杯'],a:0},
+  {q:'妈妈轻轻地______我的头发。',o:['升起','抚摸','刚巧'],a:1},
+  {q:'下课后，同学们都跑到操场上去______。',o:['休息','踢球','奶奶'],a:1},
+  {q:'雨停了，天空变得十分______。',o:['明亮','踢球','道理'],a:0},
+  {q:'哥哥把作业本放进______里带去学校。',o:['书包','茶杯','休息'],a:0},
+  {q:'今天的太阳特别______，照得人暖洋洋的。',o:['明亮','刚巧','道理'],a:0}
+];
+
+const selected = Array(questions.length).fill(null);
+const answers = Array(questions.length).fill(null);
+const pageArea=document.getElementById('pageArea');
+const scoreEl=document.getElementById('score');
+
+function render(){
+  pageArea.innerHTML='';
+  questions.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const qText=document.createElement('div');
+    qText.className='q';
+    qText.textContent=`${i+1}. ${q.q}`;
+    card.appendChild(qText);
+
+    const opts=document.createElement('div');
+    opts.className='choices';
+    q.o.forEach((opt,idx)=>{
+      const b=document.createElement('button');
+      b.className='choice';
+      b.textContent=opt;
+      b.addEventListener('click',()=>{
+        if(answers[i]!==null) return;
+        selected[i]=idx;
+        checkAnswer(i,card,opts);
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    pageArea.appendChild(card);
+  });
+}
+
+function checkAnswer(i,card,opts){
+  const q=questions[i];
+  const chosen=selected[i];
+  const btns=opts.querySelectorAll('.choice');
+  btns.forEach(b=>b.disabled=true);
+
+  if(chosen===q.a){
+    btns[chosen].classList.add('correct');
+    answers[i]=true;
+  }else{
+    btns[chosen].classList.add('wrong');
+    const correctBtn=btns[q.a];
+    correctBtn.classList.add('correct-flash');
+    setTimeout(()=>{
+      correctBtn.classList.remove('correct-flash');
+      correctBtn.classList.add('correct');
+    },700);
+    answers[i]=false;
+  }
+  updateScore();
+}
+
+function updateScore(){
+  const correctCount=answers.filter(v=>v===true).length;
+  const answeredCount=answers.filter(v=>v!==null).length;
+  scoreEl.textContent=`🌟 正确：${correctCount} / 已答：${answeredCount}`;
+}
+
+render();
+</script>
+</body>
+</html>
